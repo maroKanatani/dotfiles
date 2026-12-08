@@ -8,6 +8,7 @@ in
   home.packages = builtins.attrValues packages;
 
   home.sessionPath = [
+    "${config.home.homeDirectory}/.local/bin"
     "${config.home.profileDirectory}/bin"
   ];
 

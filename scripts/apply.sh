@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Home Manager の適用と、エージェント設定の導入を続けて行う。
+# Home Manager の適用、mise の公式版更新、エージェント設定の導入を続けて行う。
 # エージェント設定は Nix ではなく scripts/setup-agents.sh が checkout からリンクする。
 #
 #   scripts/apply.sh              適用する
@@ -58,6 +58,18 @@ run_home_manager() {
   fi
 }
 
+setup_mise() {
+  if [ "$dry_run" -eq 1 ]; then
+    printf '==> --dry-run のため mise のインストール/更新はしません\n'
+    printf '    curl -fsSL https://mise.run | MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh\n'
+    return 0
+  fi
+
+  printf '==> mise を公式インストーラーでインストール/更新\n'
+  curl -fsSL https://mise.run | MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh ||
+    fail 'mise のインストールに失敗しました'
+}
+
 # setup-agents.sh は home へリンクを張り、plugin を導入する。書き込まない実行は
 # できないので、--dry-run では呼ばずに、実行する内容だけを表示する。
 setup_agents() {
@@ -73,6 +85,7 @@ main() {
   parse_args "$@"
   require_tracked_sources
   run_home_manager
+  setup_mise
   setup_agents
 
   if [ "$dry_run" -eq 0 ]; then

@@ -54,7 +54,6 @@ in
   jq = pkgs.jq;
   lazygit = pkgs.lazygit;
   lima = pkgs.lima;
-  mise = pkgs.mise;
   neovim = pkgs.neovim;
   qemu = pkgs.qemu;
   ripgrep = pkgs.ripgrep;
