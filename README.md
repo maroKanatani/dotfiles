@@ -137,8 +137,9 @@ The CLI reorders the top-level keys when it saves. The tracked file is kept in
 that order so later saves do not produce reordering noise.
 
 Permission decisions are delegated to auto mode; `autoMode.soft_deny` keeps
-merges, Ready-for-review, close, and remote deletions behind an explicit user
-instruction, while commits, pushes, Draft PRs, and file edits run unattended.
+remote deletions and, outside the personal account (`github.com/maroKanatani`),
+merges, Ready-for-review, and close behind an explicit user instruction, while
+commits, pushes, PR creation, and file edits run unattended.
 
 ### Plugins and Skills
 
