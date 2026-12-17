@@ -11,6 +11,8 @@ information in the repository.
 - `nix/home.nix`: shared Home Manager settings
 - `mise/config.toml`: global versions for language runtimes and development tools
 - `zsh/home-manager.zsh`: zsh bridge for standalone Home Manager sessions
+- `zsh/zshrc`: the interactive zsh configuration; `~/.zshrc` is a link to it
+- `aws/op-credential-process.sh`: AWS `credential_process` helper that reads the keys from 1Password
 - `config/agents/AGENTS.md`: shared instructions for coding agents
 - `config/agents/skills/`: curated shared Agent Skills sources
 - `config/claude/`: Claude Code user settings and managed assets
@@ -33,6 +35,7 @@ writes shows up as a diff in this repository.
 | Packages, mise, zsh, gh extensions, Docker plugins | `nix/home.nix` | Only this machine needs them; reproducible versions matter |
 | `AGENTS.md`, own Skills, status line, Codex rules | `scripts/setup-agents.sh`, linked | Needed on the local machine and on cloud VMs, which have no Nix |
 | `~/.claude/settings.json` | same script, linked | CLI edits become reviewable diffs instead of being overwritten |
+| `~/.zshrc`, `~/.aws/op-credential-process.sh` | `scripts/apply.sh`, linked | Direct edits and installer additions land in this checkout as diffs |
 | Plugins | same script, from `settings.json` | One declaration installs the same plugins locally and in the cloud |
 | Codex `config.toml`, authentication | not managed | Generated and updated by the CLIs themselves |
 
@@ -105,7 +108,9 @@ reported instead of replaced. A link that points into this checkout at a file
 that no longer exists is removed, so deleting a Skill here also removes it from
 the home directory on the next run.
 
-Locally `scripts/apply.sh` runs the Home Manager apply and then this script.
+Locally `scripts/apply.sh` runs the Home Manager apply, links `~/.zshrc` and
+`~/.aws/op-credential-process.sh` to this checkout, and then runs this script.
+An existing file at a link target is moved to `<name>.pre-dotfiles` first.
 On a cloud VM `scripts/cloud-setup.sh` runs the same script, so both
 environments get the same files and the same plugins from one source.
 
@@ -445,11 +450,7 @@ nix run .#fmt -- --fail-on-change
 The flake also exposes the standard `formatter` output, so `nix fmt` can be
 used locally.
 
-For an existing `~/.zshrc`, load the Home Manager session environment once:
-
-```zsh
-# Home Manager
-if [[ -r "$HOME/.config/zsh/home-manager.zsh" ]]; then
-  source "$HOME/.config/zsh/home-manager.zsh"
-fi
-```
+`zsh/zshrc` loads the Home Manager session environment and, at the end,
+`~/.zshrc.local` when it exists. Values that must not be published, such as
+internal host names and account names, go in `~/.zshrc.local`, which is not
+tracked.

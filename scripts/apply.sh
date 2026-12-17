@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-# Home Manager の適用、mise の公式版更新、エージェント設定の導入を続けて行う。
+# Home Manager の適用、home のファイルへのリンク、mise の公式版更新、
+# エージェント設定の導入を続けて行う。
 # エージェント設定は Nix ではなく scripts/setup-agents.sh が checkout からリンクする。
 #
 #   scripts/apply.sh              適用する
@@ -58,6 +59,39 @@ run_home_manager() {
   fi
 }
 
+# checkout へリンクする home のファイル。「checkout 内のパス:home からの相対パス」。
+# Nix store ではなく checkout へ張る。~/.zshrc を直接編集した変更やインストーラー
+# の追記が、このリポジトリの差分として現れるようにするため。
+home_links=(
+  "zsh/zshrc:.zshrc"
+  "aws/op-credential-process.sh:.aws/op-credential-process.sh"
+)
+
+# 既存のファイルは消さず、<元の名前>.pre-dotfiles へ退避してからリンクする。
+link_home_files() {
+  local entry src dest
+  for entry in "${home_links[@]}"; do
+    src="$repo_root/${entry%%:*}"
+    dest="$HOME/${entry#*:}"
+    [ -e "$src" ] || fail "リンク元がありません: $src"
+    [ "$(readlink "$dest" 2>/dev/null)" = "$src" ] && continue
+
+    if [ "$dry_run" -eq 1 ]; then
+      printf '==> --dry-run のためリンクしません: %s -> %s\n' "$dest" "$src"
+      continue
+    fi
+
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      [ -e "$dest.pre-dotfiles" ] && fail "退避先が既にあります: $dest.pre-dotfiles"
+      mv "$dest" "$dest.pre-dotfiles" || fail "退避に失敗しました: $dest"
+      printf '==> 既存のファイルを退避: %s.pre-dotfiles\n' "$dest"
+    fi
+    mkdir -p "$(dirname "$dest")" && ln -s "$src" "$dest" ||
+      fail "リンクに失敗しました: $dest"
+    printf '==> リンク: %s -> %s\n' "$dest" "$src"
+  done
+}
+
 setup_mise() {
   if [ "$dry_run" -eq 1 ]; then
     printf '==> --dry-run のため mise のインストール/更新はしません\n'
@@ -85,6 +119,7 @@ main() {
   parse_args "$@"
   require_tracked_sources
   run_home_manager
+  link_home_files
   setup_mise
   setup_agents
 

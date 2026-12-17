@@ -52,12 +52,31 @@
       "Bash(git remote set-url:*)",
       "Bash(npm publish:*)",
       "Bash(pnpm publish:*)",
-      "Read(tmp/**/*)",
-      "Read(node_modules/)",
-      "Read(*.log)",
       "Read(.env*)"
     ],
     "defaultMode": "auto"
+  },
+  "sandbox": {
+    "excludedCommands": [
+      "git push",
+      "git push *",
+      "git fetch",
+      "git fetch *",
+      "git pull",
+      "git pull *",
+      "aws *",
+      "awsume *",
+      "awsume-p *",
+      "docker *",
+      "nix *",
+      "duckdb *",
+      "pgrep *",
+      "lsof *",
+      "ps *"
+    ],
+    "network": {
+      "allowLocalBinding": true
+    }
   },
   "model": "fable",
   "hooks": {

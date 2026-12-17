@@ -1,0 +1,180 @@
+# Home Manager
+if [[ -r "$HOME/.config/zsh/home-manager.zsh" ]]; then
+  source "$HOME/.config/zsh/home-manager.zsh"
+fi
+
+# defined myself
+port () { sudo lsof -i:$1 }
+# history
+HISTFILESIZE=10000
+alias hg="history -10000 | grep"
+
+# shell
+alias shell="exec $SHELL -l"
+
+# Docker
+alias dc='docker-compose'
+de () { docker exec -it $1 /bin/bash }
+
+
+# MySQL5.7
+export PATH="/opt/homebrew/Cellar/mysql@5.7/5.7.38/bin/:$PATH"
+
+# Haskell
+[ -f "$HOME/.ghcup/env" ] && source "$HOME/.ghcup/env" # ghcup-env
+
+# asdf
+# . /opt/homebrew/opt/asdf/libexec/asdf.sh
+fpath=(${ASDF_DIR}/completions $fpath)
+autoload -Uz compinit && compinit
+
+### Added by Zinit's installer
+if [[ ! -f $HOME/.local/share/zinit/zinit.git/zinit.zsh ]]; then
+    print -P "%F{33} %F{220}Installing %F{33}ZDHARMA-CONTINUUM%F{220} Initiative Plugin Manager (%F{33}zdharma-continuum/zinit%F{220})…%f"
+    command mkdir -p "$HOME/.local/share/zinit" && command chmod g-rwX "$HOME/.local/share/zinit"
+    command git clone https://github.com/zdharma-continuum/zinit "$HOME/.local/share/zinit/zinit.git" && \
+        print -P "%F{33} %F{34}Installation successful.%f%b" || \
+        print -P "%F{160} The clone has failed.%f%b"
+fi
+
+source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
+autoload -Uz _zinit
+(( ${+_comps} )) && _comps[zinit]=_zinit
+
+# Load a few important annexes, without Turbo
+# (this is currently required for annexes)
+zinit light-mode for \
+    zdharma-continuum/zinit-annex-as-monitor \
+    zdharma-continuum/zinit-annex-bin-gem-node \
+    zdharma-continuum/zinit-annex-patch-dl \
+    zdharma-continuum/zinit-annex-rust
+
+### End of Zinit's installer chunk
+
+### Rust
+export PATH="$HOME/.cargo/bin:$PATH"
+### flutterfire
+export PATH="$PATH":"$HOME/.pub-cache/bin"
+
+export PATH="$HOME/.local/bin:$PATH"
+eval "$(duckman completion zsh)"
+
+# uv python
+eval "$(uv generate-shell-completion zsh)"
+eval "$(uvx --generate-shell-completion zsh)"
+
+# awsume
+alias awsume=". awsume"
+
+# claude
+alias yolo="claude --dangerously-skip-permissions"
+alias yoloc="claude rc --dangerously-skip-permissions"
+
+[[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
+
+
+# difit
+alias difit="pnpm dlx difit"
+
+function killp() {
+  [[ $# -eq 0 ]] && echo "Usage: kpp <port>" >&2 && return 1
+  kill -9 $(lsof -t -i ":$1" 2>/dev/null) 2>/dev/null || echo "No process on port $1" >&2
+}
+# 競合するので aliasで
+# git-worktree-runner を gtr として使用
+alias gtr="$HOME/git-worktree-runner/bin/gtr"
+# GNU tr を tr として使用
+alias tr='/opt/homebrew/bin/gtr'
+# export PATH="$PATH:$HOME/git-worktree-runner/bin"
+# source ~/git-worktree-runner/completions/_gtr
+
+# alias npx='echo "WARNING: npx は実行しないでください" && false'
+# alias npm='echo "WARNING: npm は実行しないでください" && false'
+alias dlx='pnpm dlx'
+# Added by Antigravity
+export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
+
+# pnpm
+export PNPM_HOME="$HOME/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+
+# yazi
+function y() {
+  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+  yazi "$@" --cwd-file="$tmp"
+  if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+    builtin cd -- "$cwd"
+  fi
+  rm -f -- "$tmp"
+}
+
+# zellij
+alias dev='zellij --layout dev'
+
+# fzf + ripgrep
+
+# ファイルを検索して開く（Cmd+P 相当）
+alias ff='fzf --preview "cat {}" | xargs -r $EDITOR'
+
+# ファイル内容を検索してファイル名だけ取得
+alias rgg='rg --files-with-matches'
+
+# ripgrep + fzf 連携: 全文検索 → プレビュー付きで選択 → エディタで開く
+function rgf() {
+  local file line
+  result=$(rg --line-number --no-heading "$1" | fzf --delimiter=: --preview 'cat {1}' --preview-window=right:60%)
+  file=$(echo "$result" | cut -d: -f1)
+  line=$(echo "$result" | cut -d: -f2)
+  if [ -n "$file" ]; then
+    $EDITOR "+$line" "$file"
+  fi
+}
+
+# ディレクトリ移動を爆速に
+alias cdf='cd $(find . -type d | fzf)'
+
+# Git branch を fzf で選択
+alias gbf='git branch | fzf | xargs git checkout'
+
+# コマンド履歴を fzf で検索（Ctrl+R の強化版）
+# ※ fzf インストール時に自動設定されていることが多い
+
+
+# bun completions
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+export PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH"
+
+# opencode
+export PATH=$HOME/.opencode/bin:$PATH
+
+# Home Manager
+if [[ -r "$HOME/.config/zsh/home-manager.zsh" ]]; then
+  source "$HOME/.config/zsh/home-manager.zsh"
+fi
+
+
+# Added by Antigravity CLI installer
+export PATH="$HOME/.local/bin:$PATH"
+
+awsume-p() {
+  export HTTPS_PROXY=http://127.0.0.1:8118
+  . awsume "$@"
+  unset HTTPS_PROXY
+}
+
+# 公開リポジトリに置けない値(社内のホスト名など)は ~/.zshrc.local に置く。
+# このファイルの原本は dotfiles の zsh/zshrc で、~/.zshrc はそこへのリンク。
+if [[ -r "$HOME/.zshrc.local" ]]; then
+  source "$HOME/.zshrc.local"
+fi
