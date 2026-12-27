@@ -7,4 +7,4 @@
 - `~/.zshrc`と`~/.aws/op-credential-process.sh`は`scripts/apply.sh`がcheckoutへリンクする.原本は`zsh/zshrc`と`aws/op-credential-process.sh`である.このリポジトリは公開されているので、社内のホスト名やアカウント名などは追跡しない`~/.zshrc.local`に置く.
 - 外部のSkillは複製せず、pluginとして`config/claude/settings.json`の`enabledPlugins`と`extraKnownMarketplaces`で宣言する.`scripts/setup-agents.sh`がこの宣言を読んでClaude CodeとCodexへ導入する.
 - 認証情報、履歴、cache、session、memoryなどの実行時状態を追跡しない.
-- エージェント設定を変更したら`bash -n scripts/*.sh`と`python3 -m json.tool config/claude/settings.json`を実行する.Nixの配布定義を変更したら`nix-instantiate --parse nix/home.nix`も実行する.
+- エージェント設定を変更したら`for script in scripts/*.sh; do bash -n "$script"; done`と`python3 -m json.tool config/claude/settings.json`を実行する.Nixの配布定義を変更したら`nix-instantiate --parse nix/home.nix`も実行する.
